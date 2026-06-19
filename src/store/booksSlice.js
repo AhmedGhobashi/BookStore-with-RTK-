@@ -23,32 +23,72 @@ export const getBooks = createAsyncThunk("book/getBooks", async(_, thunkAPI)=>{
   }
 })
 
+
+export const insertBook = createAsyncThunk(
+  "book/insertBook",
+  async (bookData, thunkAPI) => {
+    const { rejectWithValue } = thunkAPI;
+
+    try {
+      const res = await fetch("http://localhost:3009/books", {
+        method: "POST",
+        body: JSON.stringify(bookData),
+        headers: {
+            "content-type": "application/json; charset=UTF-8"
+        }
+      });
+      const data = await res.json();
+      console.log(data);
+      return data;
+    } catch (error) {
+      return rejectWithValue(error.message);
+    }
+  },
+);
+
 const bookSlice = createSlice({
-    name: "book", 
-    initialState: {books: [], isLoading: false, error:null},
-    reducers: {},
-    /* 
+  name: "book",
+  initialState: { books: [], isLoading: false, error: null },
+  reducers: {},
+  /* 
     adding the asynThunk getBooks to extra reducers
     it returns 3 types of actions 
     */
-    extraReducers:{
-        [getBooks.pending]: (state, action)=>{
-            state.isLoading = true;
-            state.error = null;
-            console.log(action);
-        },
-        [getBooks.fulfilled]: (state, action)=>{
-            state.isLoading = false;
-            state.books = action.payload;
-            console.log(action); 
-        },
-        [getBooks.rejected]: (state, action)=>{
-            state.isLoading = false;
-            state.error = action.payload;
-            console.log(action);
-        },
-    }
-})
+  extraReducers: {
+    // getting books
+    [getBooks.pending]: (state, action) => {
+      state.isLoading = true;
+      state.error = null;
+      console.log(action);
+    },
+    [getBooks.fulfilled]: (state, action) => {
+      state.isLoading = false;
+      state.books = action.payload;
+      console.log(action);
+    },
+    [getBooks.rejected]: (state, action) => {
+      state.isLoading = false;
+      state.error = action.payload;
+      console.log(action);
+    },
+
+    //inserting a new book
+    [insertBook.pending]: (state, action) => {
+      state.isLoading = true;
+      state.error = null;
+      console.log(action);
+    },
+    [insertBook.fulfilled]: (state, action) => {
+      state.isLoading = false;
+      state.books.push(action.payload);
+      console.log(action);
+    },
+    [insertBook.rejected]: (state, action) => {
+      state.isLoading = false;
+      console.log(action);
+    },
+  },
+});
 
 export default bookSlice.reducer;
 
