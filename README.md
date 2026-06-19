@@ -1,3 +1,54 @@
+Very very Important: 
+
+the API here was made by JsonServer
+and i ran it at the endpoint: http://localhost:3009/books
+
+and the data were stored as json file like:
+
+{ "books": 
+
+
+[
+  {
+    "title": "React JavaScript",
+    "price": "150",
+    "description": "learn react JS library easy way",
+    "username": "AhmedGhobashi",
+    "id": "S7yK0seUhNg"
+  },
+  {
+    "title": "ReduxToolKit",
+    "price": "250",
+    "description": "Making Redux easy and performative",
+    "username": "AhmedGhobashi",
+    "id": "5E_PARNb7Dg"
+  },
+  {
+    "title": "React Native",
+    "price": "300",
+    "description": "build modern mobile applications using js library",
+    "username": "AhmedGhobashi",
+    "id": "-E3w0JgqQL8"
+  },
+  {
+    "title": "Hello English",
+    "price": "30",
+    "description": "learn how to speak English fluently",
+    "username": "AhmedGhobashi",
+    "id": "0P9Aft62eE0"
+  },
+]
+}
+
+
+
+
+
+
+
+
+
+
 # Getting Started with Create React App
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
