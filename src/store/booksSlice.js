@@ -1,4 +1,5 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import { logInsert } from "./reportSlice";
 
 
 /*
@@ -23,13 +24,13 @@ export const getBooks = createAsyncThunk("book/getBooks", async(_, thunkAPI)=>{
   }
 })
 
-
 export const insertBook = createAsyncThunk(
   "book/insertBook",
   async (bookData, thunkAPI) => {
-    const { rejectWithValue } = thunkAPI;
+    const { rejectWithValue, getState, dispatch } = thunkAPI;
 
     try {
+        bookData.username = getState().auth.name;
       const res = await fetch("http://localhost:3009/books", {
         method: "POST",
         body: JSON.stringify(bookData),
@@ -39,16 +40,46 @@ export const insertBook = createAsyncThunk(
       });
       const data = await res.json();
       console.log(data);
+      dispatch (logInsert({name:"inserting book", process: "success", bookName: bookData.title})) // dispatch action in action :D
       return data;
+    } catch (error) {
+        dispatch(
+          logInsert({
+            name: "inserting book", process: "failed",
+          }),
+        );
+      return rejectWithValue(error.message);
+    }
+  },
+);
+
+export const deleteBook = createAsyncThunk(
+  "book/deleteBook",
+  async (item, thunkAPI) => {
+    const { rejectWithValue } = thunkAPI;
+
+    try {
+      const res = await fetch(`http://localhost:3009/books/${item.id}`, {
+        method: "DELETE",
+        headers: {
+          "content-type": "application/json; charset=UTF-8",
+        },
+      });
+      console.log("id of deleted book is: ", item.id);
+      return item;
     } catch (error) {
       return rejectWithValue(error.message);
     }
   },
 );
 
+
+
+
+
 const bookSlice = createSlice({
   name: "book",
-  initialState: { books: [], isLoading: false, error: null },
+  initialState: { books: [], isLoading: false, error: null, },
   reducers: {},
   /* 
     adding the asynThunk getBooks to extra reducers
@@ -86,6 +117,23 @@ const bookSlice = createSlice({
     [insertBook.rejected]: (state, action) => {
       state.isLoading = false;
       console.log(action);
+    },
+
+    // deleting a book
+    [deleteBook.pending]: (state, action) => {
+      state.isLoading = true;
+      state.error = null;
+      console.log(action);
+    },
+    [deleteBook.fulfilled]: (state, action) => {
+      state.isLoading = false;
+      state.books = state.books.filter ((el)=> el.id !== action.payload.id);
+      console.log(action);
+    },
+    [deleteBook.rejected]: (state, action) => {
+      state.isLoading = false;
+      state.error = action.payload;
+      console.log(action.payload);
     },
   },
 });
